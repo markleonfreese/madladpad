@@ -310,6 +310,15 @@ try{
   assert.equal(secondTake.journals,0,'saving the second take should clear its recovery journal');
   assert.match(await secondRecordedTrack.locator('.vocal-layer-meta').textContent(),/starts at bar (17|18)/,'the second raw take should show its selected later-bar placement');
 
+  // The second microphone take continues the Song while it is saved and
+  // inspected above. Re-seek before the camera check so that it really starts
+  // from the intended bar 17 instead of inheriting the later playhead.
+  await page.locator('#studio-play').click();
+  await page.waitForFunction(()=>document.querySelector('#studio-play').textContent.includes('PLAY SONG'));
+  await page.locator('#song-seek-bar').fill('17');
+  await page.locator('#song-go-to-bar').click();
+  await page.locator('#studio-play').click();
+  await page.waitForFunction(()=>document.querySelector('#studio-play').textContent.includes('STOP'));
   await page.locator('#overdub-video-record').click();
   await page.waitForFunction(()=>document.querySelector('#song-video-status').textContent.includes('Recording camera and microphone locally over the Song'));
   await page.waitForTimeout(1300);
