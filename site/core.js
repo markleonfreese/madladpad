@@ -8,6 +8,12 @@ export const MAX_MELODY_STEPS = MAX_SONG_BARS * STEP_COUNT;
 export const MAX_REVERSED_AUDIO_BYTES = 64 * 1024 * 1024;
 export const MAX_MEDIA_BYTES = 80 * 1024 * 1024;
 export const RECORDING_STORAGE_RESERVE_BYTES = 256 * 1024;
+
+export function projectPackMediaWithinLimit(...groups) {
+  const bytes = groups.flat().reduce((total, file) => total + (file?.size || 0), 0);
+  return bytes <= MAX_MEDIA_BYTES;
+}
+
 export const MAX_TRANSCRIPT_WORDS = 1000;
 export const MAX_VOICE_PHRASES = 8;
 export const MAX_VOCAL_LAYERS = 16;
