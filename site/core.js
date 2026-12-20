@@ -14,6 +14,18 @@ export const MAX_VOCAL_LAYERS = 16;
 export const MAX_MELODY_NOTES = 128;
 export const MAX_MELODY_CLIPS = 16;
 export const MAX_MELODY_EXPORT_NOTES = 65536;
+
+/** Copy a MIDI phrase and its placement without sharing editable note objects. */
+export function duplicateMelodyClip(clips, sourceId, newId) {
+  if (!Array.isArray(clips) || clips.length >= MAX_MELODY_CLIPS ||
+      typeof newId !== 'string' || !/^[a-zA-Z0-9_-]{1,64}$/.test(newId) ||
+      clips.some(clip => clip.id === newId)) return null;
+  const source = clips.find(clip => clip.id === sourceId);
+  if (!source) return null;
+  const suffix = ' copy';
+  return { ...source, id: newId, name: String(source.name).slice(0, 48 - suffix.length) + suffix,
+    notes: (source.notes || []).map(note => ({ ...note })) };
+}
 export const HARMONY_INTERVALS = [-12, -7, -5, -4, -3, 3, 4, 5, 7, 12];
 export const MELODY_ROOTS = Object.freeze(['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']);
 export const MELODY_SCALES = Object.freeze({

@@ -1,3 +1,4 @@
+import { duplicateMelodyClip } from './core.js';
 import { clamp, boundTranscriptWordTimes, midiFrequency, midiNoteName, melodyPositionLabel, midiFile, melodyClipEvents, melodyClipNotesAtStep, audioBufferToWav, estimateSyllables, HARMONY_INTERVALS, MELODY_ROOTS, MELODY_SCALES, snapMidiToScale, MAX_MEDIA_BYTES, MAX_MELODY_NOTES, MAX_MELODY_CLIPS, MAX_MELODY_EXPORT_NOTES, MAX_MELODY_STEPS, MAX_TRANSCRIPT_WORDS, MAX_VOICE_PHRASES, MAX_VOCAL_LAYERS, MAX_SONG_BARS, MAX_REVERSED_AUDIO_BYTES, RECORDING_STORAGE_RESERVE_BYTES, findAudioRecorderMime, findRecorderMime, extensionForAudioMime, extensionForMime, vocalLayerClip, songVideoPositionAtStep, activeSongAudioVisuals, songMelodyVisualTracks, songLayerPlaybackEvents, songTotalBars, editSongTrackOnTimeline, AsyncActivity, localRecordingBudget, localJournaledRecordingBudget, createBoundedRecordingCapture } from './core.js';
 import { getValue, saveVoiceLayer, deleteVoiceLayer, saveSongVideoLayer, deleteSongVideoLayer, beginAudioRecordingRecovery, appendAudioRecordingRecoveryChunk, listInterruptedAudioRecordings, deleteInterruptedAudioRecording, beginVideoRecordingRecovery, appendVideoRecordingRecoveryChunk, listInterruptedVideoRecordings, deleteInterruptedVideoRecording } from './storage.js';
 import { detectPitch } from './tuner.js';
@@ -384,6 +385,18 @@ function renderMelody(project, save, onAudition, rollFocusIndex) {
     $('melody-clip-map').querySelector('.melody-map-lane[aria-pressed="true"]')?.focus();
   });
   $('melody-clip-add').disabled=melody.clips.length>=MAX_MELODY_CLIPS;
+  $('melody-clip-duplicate').disabled=!selectedClip||melody.clips.length>=MAX_MELODY_CLIPS;
+  $('melody-clip-duplicate').onclick=()=>{
+    if(!selectedClip)return;
+    const id='midi-'+Date.now()+'-'+Math.random().toString(36).slice(2,9);
+    const copy=duplicateMelodyClip(melody.clips,selectedClip.id,id);
+    if(!copy)return;
+    const index=melody.clips.findIndex(clip=>clip.id===selectedClip.id);
+    melody.clips.splice(index+1,0,copy);melody.activeClipId=copy.id;
+    save();renderMelody(project,save,onAudition);
+    $('melody-clip-status').textContent='Independent copy created at the same placement. Edit its notes or start bar without changing the original.';
+    $('melody-clip-duplicate').focus();
+  };
   $('melody-clip-add').onclick=()=>{
     if(melody.clips.length>=MAX_MELODY_CLIPS)return;
     const clips=melody.clips,copy=notes.slice(0,MAX_MELODY_NOTES).map(note=>({...note}));
